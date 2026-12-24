@@ -20,3 +20,13 @@ python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 ## Команда запуска
 ```bash
 python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+## HTTP-лаборатория (`app/api/http_lab.py`)
+Модуль добавляет учебную группу маршрутов с префиксом `/lab` для проверки методов `GET`, `POST`, `PUT`, `DELETE`, параметров пути и строки запроса, а также валидации JSON-тела. Данные не сохраняются.
+
+Запуск сервера:
+```bash
+python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+curl -i '[http://127.0.0.1:8000/lab/message?text=bekzat](http://127.0.0.1:8000/lab/message?text=bekzat)'
+curl -i -X POST [http://127.0.0.1:8000/lab/message](http://127.0.0.1:8000/lab/message) -H 'Content-Type: application/json' --data '{"text":"hello"}'
