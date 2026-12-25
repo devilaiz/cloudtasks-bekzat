@@ -30,3 +30,8 @@ python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 
 curl -i '[http://127.0.0.1:8000/lab/message?text=bekzat](http://127.0.0.1:8000/lab/message?text=bekzat)'
 curl -i -X POST [http://127.0.0.1:8000/lab/message](http://127.0.0.1:8000/lab/message) -H 'Content-Type: application/json' --data '{"text":"hello"}'
+
+## API задач (`app/api/tasks.py` и `app/schemas/task.py`)
+Реализован CRUD для `/tasks` (создание, список с фильтром `status`, чтение по `id`, полная замена `PUT`, удаление `DELETE`) с валидацией через Pydantic (`TaskInput` / `TaskOut`). Подробный контракт описан в `docs/api-tasks.md`.
+
+Ограничение: задачи хранятся только в памяти одного процесса и очищаются при перезапуске Uvicorn.
