@@ -1,29 +1,23 @@
-cat << 'EOF' > docs/data-model.md
-# Модель данных CloudTasks
+# Модель данных CloudTasks (миграция `002_auth`)
 
-## Сущности и поля
+## Таблица `users`
+- `id` (`integer`, PK, Identity)
+- `name` (`varchar`, обязательное)
+- `email` (`varchar`, уникальное, нормализуется в нижний регистр)
+- `role` (`varchar`: `"user"` или `"admin"`, по умолчанию `"user"`)
+- `password_hash` (`varchar`, nullable — добавлен миграцией `002_auth`; для старых учебных записей остаётся `NULL` до локальной активации скриптом `scripts.activate_demo`)
 
-### User (`users`)
-- `id` (`INTEGER GENERATED ALWAYS AS IDENTITY`, PK) — уникальный идентификатор пользователя.
-- `name` (`TEXT`, `NOT NULL`, `CHECK` длина 1–120 без пробелов по краям) — отображаемое имя.
-- `email` (`TEXT`, `NOT NULL`, `UNIQUE`, `CHECK` нижний регистр без пробелов и есть `@`) — электронная почта.
-- `role` (`TEXT`, `NOT NULL`, `DEFAULT 'user'`, `CHECK` `'user' | 'admin'`) — роль пользователя.
-- `created_at` (`TIMESTAMPTZ`, `NOT NULL`, `DEFAULT CURRENT_TIMESTAMP`) — дата и время создания.
+## Таблица `tasks`
+- `id` (`integer`, PK, Identity)
+- `title` (`varchar(120)`, обязательное)
+- `description` (`varchar(2000)`, по умолчанию `""`)
+- `status` (`"new" | "in_progress" | "done"`)
+- `priority` (`"low" | "normal" | "high"`)
+- `due_date` (`date`, nullable)
+- `owner_id` (`integer`, FK → `users.id`)
+- `created_at` (`timestamptz`, UTC)
+- `updated_at` (`timestamptz`, UTC)
 
-### Task (`tasks`)
-- `id` (`INTEGER GENERATED ALWAYS AS IDENTITY`, PK) — уникальный идентификатор задачи.
-- `title` (`TEXT`, `NOT NULL`, `CHECK` длина 1–120 и без пробелов по краям) — название задачи.
-- `description` (`TEXT`, `NOT NULL`, `DEFAULT ''`, `CHECK` длина ≤ 2000) — описание.
-- `status` (`TEXT`, `NOT NULL`, `DEFAULT 'new'`, `CHECK` `'new' | 'in_progress' | 'done'`) — статус.
-- `priority` (`TEXT`, `NOT NULL`, `DEFAULT 'normal'`, `CHECK` `'low' | 'normal' | 'high'`) — приоритет.
-- `due_date` (`DATE`, nullable) — срок выполнения.
-- `owner_id` (`INTEGER`, `NOT NULL`, FK → `users(id) ON DELETE RESTRICT`) — владелец задачи.
-- `created_at` (`TIMESTAMPTZ`, `NOT NULL`, `DEFAULT CURRENT_TIMESTAMP`) — дата создания.
-- `updated_at` (`TIMESTAMPTZ`, `NOT NULL`, `DEFAULT CURRENT_TIMESTAMP`) — дата обновления.
-
-## Связь и ограничения
-- **Один ко многим (`1:N`):** один пользователь (`users`) может владеть множеством задач (`tasks`), у каждой задачи ровно один владелец (`owner_id`).
-- **Удаление владельца запрещено (`ON DELETE RESTRICT`):** нельзя удалить пользователя, пока у него есть хотя бы одна задача.
-- **Почему `email` уникален, а `title` — нет:** `email` служит для однозначной идентификации профиля, дубликат недопустим. Одинаковые названия задач (например, «Сдать отчёт») могут встречаться у разных пользователей или повторяться у одного и того же.
-- **Про аутентификацию:** поле `password_hash` будет добавлено на этапе реализации входа; сейчас таблица `users` хранит только профили владельцев задач.
-EOF
+## Миграции Alembic
+- `001_stage14` — baseline-схема таблиц `users` и `tasks`.
+- `002_auth` — добавление столбца `password_hash` в таблицу `users` без изменения существующих `id` и задач.
